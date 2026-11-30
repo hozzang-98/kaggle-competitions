@@ -1,0 +1,6 @@
+exp,model,cv_oof_r2,public,private,cv_minus_public,cv_minus_private,note
+exp00,X0_levelmean,0.5621,0.55454,0.54049,0.0076,0.0216,모델 없음. X0 레벨별 평균. 시드3 평균
+exp01,catboost,0.5698,0.55190,0.54960,0.0179,0.0202,native cat. 시드3 평균
+exp02,autogluon,0.5919,0.55415,0.54061,0.0378,0.0513,best_quality 900s / 48모델 3층 / L3 가중앙상블
+exp03,catboost_base_drop_avg,0.5710,0.55202,0.54987,0.0190,0.0211,catboost base + drop 단순평균 (각 시드3)
+exp04,catboost_seed10,0.5702,0.55259,0.55015,0.0176,0.0201,catboost base 시드 10개 평균

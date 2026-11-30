@@ -9,6 +9,7 @@ data/*
 # 모델 / 산출물
 output/
 models/
+ag_models/        # AutoGluon 저장 모델 (GB 단위)
 *.pkl
 *.joblib
 *.pt
@@ -47,6 +48,7 @@ kaggle.json
 # 학습 부산물 / 실행 로그
 **/catboost_info/
 logs.log
+competitions/*/notebooks/out/*.log
 
 # 에디터 로컬 히스토리
 .history/
