@@ -351,6 +351,14 @@ Otto(61,878행)에서는 같은 방법이 통했다. **15배 작은 데이터에
 | 10 | `10_cv_scheme.py` | 실험 A |
 | 11 | `11_seed_curve.py` | 실험 B |
 | 12 | `12_xgb_depth.py` | **실험 ⑤** — ①의 결론을 뒤집은 후속 실험 |
+| 13 | `13_eda_pandas.py` | pandas 계열 EDA (01·02와 별개 흐름) |
+| 14 | `14_baseline_holdout.py` | holdout 80/20 베이스라인 — xgb 0.44617 / lgbm 0.47231 |
+| 15 | `15_xgb_tuning_holdout.py` | xgb 단계별 튜닝 — 0.44617 → 0.49468 (holdout) |
+
+> **13~15는 holdout 80/20 계열**이라 01~12(OOF × 시드)와 **검증 체계가 다르다.**
+> 점수를 같은 표에서 비교하면 안 된다 — 같은 모델이 holdout 0.49468, OOF 0.5676으로
+> **0.073 차이**가 난다. 기록은 `eval/holdout_scores.csv`로 분리했다.
+> 이 계열의 `max_depth=3` 발견이 **실험 ⑤의 출발점**이었다.
 
 실행: `OMP_NUM_THREADS=1 MPLBACKEND=Agg ../.venv/bin/marimo export html <nb>.py -o out/<nb>.html`
 

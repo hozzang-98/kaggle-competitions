@@ -1,0 +1,8 @@
+time,notebook,model,holdout_r2
+2026-12-07 14:55:57,14_baseline_holdout.py,xgb,0.44617
+2026-12-07 14:55:57,14_baseline_holdout.py,lgbm,0.47231
+2026-12-07 14:56:00,15_xgb_tuning_holdout.py,xgb_0_default,0.44617
+2026-12-07 14:56:00,15_xgb_tuning_holdout.py,xgb_1_max_depth3,0.49335
+2026-12-07 14:56:00,15_xgb_tuning_holdout.py,xgb_2_colsample0.5,0.49468
+2026-12-07 14:56:00,15_xgb_tuning_holdout.py,xgb_3_n_estimators80,0.49309
+2026-12-07 14:56:00,15_xgb_tuning_holdout.py,xgb_4_lr0.01_n800,0.49259
