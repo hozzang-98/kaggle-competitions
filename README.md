@@ -31,11 +31,15 @@ Titanic·Bioresponse 두 대회 모두 실제로 그렇게 작업했다.
 ## 시작하기
 
 ```bash
-# 1. 환경 설치
-pip install -r requirements.txt
+# 1. 환경 설치 (uv 권장)
+uv venv --python 3.11 .venv
+uv pip install -r pyproject.toml --no-cache-dir
 
 # 2. 노트북 output 자동 제거 훅 설치 (레포 비대화 방지)
 nbstripout --install
+
+# (사내 맥) --no-cache-dir 는 필수다. uv 캐시의 .txt 메타데이터가
+#           Fasoo DRM 에 암호화돼 venv 로 복제된다 → competitions/mercedes/ISSUE.md
 
 # 3. 캐글 API 토큰 설정 (최초 1회)
 #    kaggle.com > Account > Create New API Token -> kaggle.json 다운로드

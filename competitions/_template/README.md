@@ -6,6 +6,22 @@
 - **평가 지표**: (예: LogLoss, AUC, RMSLE) — **점수 방향(↑/↓)도 적을 것**
 - **결과**: Public ??? / Private ??? (??? / ???팀)
 
+## 폴더 구조
+
+```
+notebooks/        marimo 노트북 (.py) — 01_make_parquet, 02_eda, 03_baseline ...
+notebooks/out/    실행 결과 HTML (깃에 올린다. 다시 안 돌려도 숫자를 볼 수 있다)
+data/raw/         캐글 원본. data/*.parquet 는 01 이 만든다
+oof/              OOF·test 예측 .npy — 재학습 없이 블렌딩·스태킹을 실험하는 자산
+eval/             실험별 점수 CSV. 검증 체계가 다르면 파일을 분리할 것
+submissions/      제출 CSV (기록으로 남긴다)
+```
+
+실행: `OMP_NUM_THREADS=1 MPLBACKEND=Agg ../.venv/bin/marimo export html <nb>.py -o out/<nb>.html`
+
+> marimo 는 **셀이 실패해도 exit 0** 이다. HTML 안에 `marimo-error`·`Traceback` 이
+> 있는지 매번 확인할 것.
+
 ## 데이터
 
 ```bash

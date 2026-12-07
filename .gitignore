@@ -52,3 +52,7 @@ competitions/*/notebooks/out/*.log
 
 # 에디터 로컬 히스토리
 .history/
+
+# 도구 부산물
+.playwright-mcp/
+*.png

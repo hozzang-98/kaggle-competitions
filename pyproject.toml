@@ -1,0 +1,36 @@
+# 캐글 학습 레포 공통 의존성.
+#
+# requirements.txt 에서 옮겼다 — 사내 Fasoo DRM 이 `.txt` 를 자동 암호화해서
+# 작업 트리의 파일이 쓴 지 30초 안에 깨진다(평문으로 고쳐도 재발).
+# `.toml` 은 정책 대상이 아니라는 것을 같은 경로·같은 시각 테스트로 확인했다.
+# 자세한 내용: competitions/mercedes/ISSUE.md #2
+#
+# 설치:  uv pip install -r pyproject.toml --no-cache-dir
+#        (--no-cache-dir 는 uv 캐시를 통한 DRM 전파를 막는다. ISSUE #1)
+
+[project]
+name = "kaggle-competitions"
+version = "0"
+description = "캐글 대회 학습 기록"
+requires-python = ">=3.11"
+
+# 네 대회(titanic, bioresponse, otto, mercedes)에서 실제 import 한 패키지만.
+# 노트북은 marimo 로 실행한다.
+dependencies = [
+    "polars",
+    "pandas",
+    "numpy",
+    "pyarrow",
+    "scipy",
+    "scikit-learn",
+    "lightgbm",
+    "xgboost",
+    "catboost",
+    "autogluon.tabular",
+    "pycaret",
+    "marimo",
+    "kaggle",
+    "matplotlib",
+    "seaborn",
+    "plotly",
+]
