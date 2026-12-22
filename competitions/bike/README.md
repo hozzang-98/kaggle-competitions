@@ -1,14 +1,25 @@
-# bike-sharing-demand
+# Bike Sharing Demand
 
-- **링크**: https://www.kaggle.com/competitions/bike-sharing-demand
-- **기간**: 2026-12-08 ~ (진행 중, 5회차)
-- **태스크**: 시간당 자전거 대여 수요 **회귀**. 워싱턴 D.C. Capital Bikeshare 2011~2012
-- **평가 지표**: **RMSLE ↓** (낮을수록 좋음). log 공간의 RMSE
-- **결과**: Public 0.34754 / Private 0.34754 — **3,243팀 중 2위 (상위 0.06%)**. 제출 11건
-  1위 0.33756 과 0.00998 차이. 단 상위권은 외부 데이터(UCI `hour.csv`) 의심 구간
+시간당 자전거 대여 수요 예측 (워싱턴 D.C. Capital Bikeshare, 2011~2012).
 
-> **이 대회는 Public = Private 이다.** test 를 쪼개지 않는다.
-> LB 과적합 위험이 없고, 제출 한 번이 곧 최종 판정이다.
+- **대회**: https://www.kaggle.com/competitions/bike-sharing-demand (2015-05-29 종료, 3,243팀)
+- **작업 기간**: 2026-12-08 ~ 2026-12-22 (5회차)
+- **태스크**: 회귀 — 날씨·시각 → 시간당 대여 건수
+- **평가 지표**: **RMSLE ↓** (낮을수록 좋음). `log(1+y)` 공간의 RMSE
+- **제출 결과**: Public = Private **0.34754** (Kaggle 제출 11건). 최종 LB 대입 시 2위 상당, 1위 0.33756
+
+> ⚠️ **Late Submission 기록이다.**
+> 이 대회는 **2015-05-29 에 종료**됐고, 아래 점수는 종료 후(2026-12) 제출해 받은 것이다.
+> **대회 기간 중의 경쟁 결과가 아니다.**
+> 순위는 최종 리더보드(3,243팀)에 우리 점수를 대입해 계산한 **참고값**이며,
+> 이 대회는 Public = Private 이라 그 값이 곧 최종 순위에 해당한다.
+>
+> Public 과 Private 이 같다는 것은 **두 점수의 차이로 인한 불확실성이 없다**는 뜻이지,
+> 반복 제출로 인한 과적합 위험이 없다는 뜻은 아니다.
+>
+> 한 가지 더 — train 10,886 + test 6,493 = **17,379 행**은 UCI `Bike Sharing Dataset`
+> `hour.csv` 전체 행수와 정확히 같다. **test 정답이 외부에 공개돼 있다.**
+> 상위권 일부는 그 경로일 수 있으므로, LB 상위 점수를 모델링 성능의 천장으로 읽지 않는다.
 
 ![train/test split](assets/split.png)
 
