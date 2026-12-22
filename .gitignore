@@ -56,3 +56,6 @@ competitions/*/notebooks/out/*.log
 # 도구 부산물
 .playwright-mcp/
 *.png
+
+# 받은 노트북 세트 (남이 쓴 코드 — 공개 레포에 올리지 않는다)
+competitions/*/received/
