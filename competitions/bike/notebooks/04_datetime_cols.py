@@ -165,9 +165,9 @@ def _(mo):
 
 @app.cell
 def _(BASE_COLS, COMBOS, fit_predict, pl, project_dir, test, train):
-    _outs = {"exp02_rf_base.csv": "기본 (year·hour·weekday)",
-             "exp03_rf_day.csv": "+ day",
-             "exp04_rf_month.csv": "+ month"}
+    _outs = {"exp01_rf_base.csv": "기본 (year·hour·weekday)",
+             "exp02_rf_day.csv": "+ day",
+             "exp03_rf_month.csv": "+ month"}
     preds = {}
     for _file, _combo in _outs.items():
         _p = fit_predict(train, test, BASE_COLS + COMBOS[_combo], seed=42)

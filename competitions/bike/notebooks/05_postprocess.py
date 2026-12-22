@@ -177,8 +177,8 @@ def _(X_COLS, date, fit_predict, np, pl, project_dir, test, train):
 
     pl.DataFrame({"datetime": test["datetime"].dt.strftime("%Y-%m-%d %H:%M:%S"),
                   "count": post_pred}).write_csv(
-        project_dir / "submissions" / "exp05_rf_base_holiday_x0.5.csv")
-    print(f"→ submissions/exp05_rf_base_holiday_x0.5.csv")
+        project_dir / "submissions" / "exp04_rf_base_holiday_x0.5.csv")
+    print(f"→ submissions/exp04_rf_base_holiday_x0.5.csv")
     print(f"손댄 행 {int(mask.sum())}개 / {test.height} ({mask.mean()*100:.1f}%)")
     print(f"평균 {base_pred.mean():.2f} → {post_pred.mean():.2f}")
     print(test.filter(pl.Series(mask)).group_by("date").agg(
@@ -215,7 +215,7 @@ def _(np, pl, test):
 
 @app.cell
 def _(base_pred, np, pl, project_dir, test):
-    _sub = pl.read_csv(project_dir / "submissions" / "exp05_rf_base_holiday_x0.5.csv")
+    _sub = pl.read_csv(project_dir / "submissions" / "exp04_rf_base_holiday_x0.5.csv")
     assert _sub.height == test.height and _sub.columns == ["datetime", "count"]
     assert _sub["datetime"].to_list() == test["datetime"].dt.strftime("%Y-%m-%d %H:%M:%S").to_list()
     assert (_sub["count"].to_numpy() >= 0).all()
