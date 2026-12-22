@@ -23,7 +23,7 @@
 거기서만 다른 동작이 **"OOF 점수를 보고 46개 중 무엇을 섞을지 25바퀴 고른 것"** 이다.
 → **CV 를 믿을 수 있는지는 모델이 아니라 검증 절차에 달려 있다.**
 
-## 데이터
+## 1. 문제 정의
 
 ```bash
 kaggle competitions download -c mercedes-benz-greener-manufacturing -p data/raw
@@ -56,18 +56,7 @@ ID   : 1~8416 중 불연속. train/test가 ID를 번갈아 가짐 → test의 ID
 
 > `X7`, `X9` 등 번호가 비어 있다. **이름으로 순서를 가정하면 안 된다.** dtype으로 나눌 것.
 
-## 기준점
-
-| 전략 | R² | 의미 |
-|---|---|---|
-| 평균 찍기 | **0.0000** | `sample_submission.csv`가 전 행 **100.669318127821 = train 평균**. 캐글이 R²=0 제출을 쥐어줬다 |
-| 0 찍기 | −63.05 | **R²는 하한이 없다.** 평균×1.1만 찍어도 −0.63 |
-| **X0 레벨평균** | **0.5621** | 모델 없음. "X0 값별 y 평균" 표 하나. **이걸 못 넘는 모델은 폐기** |
-| 추정 천장 | **0.5965** | 중복 그룹 내 pooled std 8.05초 / 전체 12.68초 → 40.4%는 설명 불가 |
-| **Private 1위** | **0.55550** | 추정 천장의 93% |
-| Public 1위 | 0.63045 | test 19%(~800행) 채점. **Private와 0.075 차이 — 이 대회 shakeup의 크기** |
-
-## 데이터 특성 (02_eda.py)
+### 데이터 특성 (02_eda.py)
 
 - 결측 0 / train·test 분포 차이 없음 (이진 368개 평균차 **최대 0.018**) → drift 대응 불필요
 - **y 이상치 1행**: 265.32 (2등 169.91, 평균 100.67). **혼자 SST의 4.01%**
@@ -79,7 +68,18 @@ ID   : 1~8416 중 불연속. train/test가 ID를 번갈아 가짐 → test의 ID
 - 고유 피처 조합 3,911 / 4,209 → **"피처가 같은데 y가 다른" 행이 적어서** in-sample 암기
   상한(0.9714)은 쓸모없다. 중복 그룹 217개 내부 분산으로 천장을 추정했다
 
-## 접근법
+## 2. 평가 지표와 기준점
+
+| 전략 | R² | 의미 |
+|---|---|---|
+| 평균 찍기 | **0.0000** | `sample_submission.csv`가 전 행 **100.669318127821 = train 평균**. 캐글이 R²=0 제출을 쥐어줬다 |
+| 0 찍기 | −63.05 | **R²는 하한이 없다.** 평균×1.1만 찍어도 −0.63 |
+| **X0 레벨평균** | **0.5621** | 모델 없음. "X0 값별 y 평균" 표 하나. **이걸 못 넘는 모델은 폐기** |
+| 추정 천장 | **0.5965** | 중복 그룹 내 pooled std 8.05초 / 전체 12.68초 → 40.4%는 설명 불가 |
+| **Private 1위** | **0.55550** | 추정 천장의 93% |
+| Public 1위 | 0.63045 | test 19%(~800행) 채점. **Private와 0.075 차이 — 이 대회 shakeup의 크기** |
+
+## 3. 검증 설계
 
 1. **OOF를 처음부터 저장** (Otto 교훈 1). 재학습 없이 블렌딩·시드곡선 전부 재활용
 2. **fold 점수로 비교하지 않는다.** fold R²는 0.43~0.64로 요동 → **OOF 전체(4,209행)로만** 잰다
@@ -90,9 +90,46 @@ ID   : 1~8416 중 불연속. train/test가 ID를 번갈아 가짐 → test의 ID
 > 후자는 시드 3개 예측을 평균낸 뒤 R² (제출물과 같은 물건). catboost는 0.5670 / 0.5698.
 > 아래 표에서 실험 로그는 **후자**, 실험 ①~④는 **전자** 기준이다.
 
-## 실험 로그 — 제출 5건
+### CV 분할 방식 비교 (`10_cv_scheme.py`)
 
-| exp | 구조 | CV (시드평균 OOF) | Public | Private | CV−Private |
+| 방식 | catboost OOF | 시드 sd | fold 최저~최고 | fold sd |
+|---|---|---|---|---|
+| **kfold5 (현행)** | 0.5670 | 0.0008 | 0.456~0.640 | 0.057 |
+| strat5 | 0.5681 | 0.0011 | 0.450~0.623 | 0.058 |
+| kfold10 | 0.5680 | 0.0008 | **0.342~0.686** | 0.085 |
+| strat10 | 0.5674 | 0.0025 | 0.366~0.706 | 0.081 |
+
+y 10분위 층화는 **fold sd를 못 줄인다**(0.058 vs 0.057). 층화가 맞추는 건 분포 모양이지
+이상치 한 행의 무게가 아니다. 10-fold는 fold sd가 1.5배로 커진다(421행).
+
+단 **모델 간 비교**(catboost − X0)의 시드 sd는 kfold10이 0.0010으로 가장 안정적
+(kfold5 0.0017). 차이가 0.0007이고 시간 2배라 현행 유지.
+
+### 시드 수 곡선 — 노이즈 폭을 과소추정했다 (`11_seed_curve.py`)
+
+| k | k개 평균 OOF | sd | 증분 |
+|---|---|---|---|
+| 1 | 0.5652 | **0.0028** | — |
+| 2 | 0.5682 | 0.0018 | **+0.0030** |
+| 3 | 0.5689 | 0.0014 | +0.0007 |
+| 6 | 0.5701 | 0.0007 | +0.0003 |
+| 10 | 0.5702 | — | 0 |
+
+**시드 10개 단독 점수가 0.5613 ~ 0.5726, 폭 0.011.** 가장 나쁜 시드(5번)는
+X0 기준선과 정확히 같다. 운 나쁜 시드 하나로 쟀으면 "catboost는 기준선과 차이 없다"가 나온다.
+
+> **베이스라인에서 시드 0·1·2의 sd가 0.0008이었던 건 그 셋이 우연히 가까웠던 것이다.**
+> 10개로 재니 단독 sd 0.0028, 3개 평균 sd 0.0014. 실험 중 "노이즈 ±0.001"로 말한 건
+> 과소추정이었고 **±0.0015**가 맞다. 채택 기준 +0.005는 여전히 3배라 ①~④ 판정은 안 바뀐다.
+
+그리고 ④의 "base+drop 2개 평균 +0.0012"는 **시드 3→6 증분(+0.0012)과 같다.**
+변형을 섞은 효과가 아니라 모델을 6개 평균 낸 효과였다.
+
+## 4. 실험 로그
+
+제출 5건.
+
+| exp | 구조 | 검증 점수 (시드평균 OOF) | Public | Private | CV−Private |
 |-----|------|------|--------|---------|------|
 | exp00 | **X0 레벨평균** (모델 없음) | 0.5621 | 0.55454 | 0.54049 | +0.0216 |
 | exp01 | catboost native, 시드 3 | 0.5698 | 0.55190 | 0.54960 | +0.0202 |
@@ -115,7 +152,7 @@ ID   : 1~8416 중 불연속. train/test가 ID를 번갈아 가짐 → test의 ID
 > Public은 모델 비교에 쓸 수 없다. exp00(모델 없음)이 Public에서 exp01을 이겼지만
 > Private에서는 0.009 졌다. Public은 test의 19%, fold 하나짜리 신뢰도다.
 
-## 개선 실험 — 전부 기각
+### 개선 실험 — 전부 기각
 
 catboost base(시드별 평균 **0.5670**) 대비. 채택 기준 +0.005.
 
@@ -195,21 +232,6 @@ catboost 우위의 정체는 **알고리즘 절반 + native 절반**:
 블렌딩(사전 고정 조합, OOF로 가중치 안 고름): base+drop +0.0012, 전체 7개 +0.0009.
 **재료 간 상관 0.9981~0.9994** — 섞는 게 아니라 시드를 더 돌리는 것과 같다.
 
-### A. CV 분할 (10_cv_scheme.py)
-
-| 방식 | catboost OOF | 시드 sd | fold 최저~최고 | fold sd |
-|---|---|---|---|---|
-| **kfold5 (현행)** | 0.5670 | 0.0008 | 0.456~0.640 | 0.057 |
-| strat5 | 0.5681 | 0.0011 | 0.450~0.623 | 0.058 |
-| kfold10 | 0.5680 | 0.0008 | **0.342~0.686** | 0.085 |
-| strat10 | 0.5674 | 0.0025 | 0.366~0.706 | 0.081 |
-
-y 10분위 층화는 **fold sd를 못 줄인다**(0.058 vs 0.057). 층화가 맞추는 건 분포 모양이지
-이상치 한 행의 무게가 아니다. 10-fold는 fold sd가 1.5배로 커진다(421행).
-
-단 **모델 간 비교**(catboost − X0)의 시드 sd는 kfold10이 0.0010으로 가장 안정적
-(kfold5 0.0017). 차이가 0.0007이고 시간 2배라 현행 유지.
-
 ### ⑤ xgb 깊이 (12_xgb_depth.py)
 
 ①~④·A·B를 마치고 **외부 노트북의 xgb 튜닝 설정**(`lr=0.01, max_depth=3, colsample=0.5,
@@ -277,27 +299,9 @@ n_estimators=800`)을 우리 CV 체계로 재측정한 것이 계기다. 0.5676�
 ④에서 catboost 깊이를 바꿔 효과가 없자 **그 결론을 xgb에도 가정한 것**이 ①의 오류였다.
 catboost는 symmetric tree라 같은 `depth` 숫자가 같은 용량을 뜻하지 않는다.
 
-### B. 시드 수 곡선 (11_seed_curve.py)
+## 5. 핵심 발견
 
-| k | k개 평균 OOF | sd | 증분 |
-|---|---|---|---|
-| 1 | 0.5652 | **0.0028** | — |
-| 2 | 0.5682 | 0.0018 | **+0.0030** |
-| 3 | 0.5689 | 0.0014 | +0.0007 |
-| 6 | 0.5701 | 0.0007 | +0.0003 |
-| 10 | 0.5702 | — | 0 |
-
-**시드 10개 단독 점수가 0.5613 ~ 0.5726, 폭 0.011.** 가장 나쁜 시드(5번)는
-X0 기준선과 정확히 같다. 운 나쁜 시드 하나로 쟀으면 "catboost는 기준선과 차이 없다"가 나온다.
-
-> **베이스라인에서 시드 0·1·2의 sd가 0.0008이었던 건 그 셋이 우연히 가까웠던 것이다.**
-> 10개로 재니 단독 sd 0.0028, 3개 평균 sd 0.0014. 실험 중 "노이즈 ±0.001"로 말한 건
-> 과소추정이었고 **±0.0015**가 맞다. 채택 기준 +0.005는 여전히 3배라 ①~④ 판정은 안 바뀐다.
-
-그리고 ④의 "base+drop 2개 평균 +0.0012"는 **시드 3→6 증분(+0.0012)과 같다.**
-변형을 섞은 효과가 아니라 모델을 6개 평균 낸 효과였다.
-
-## AutoGluon 상세 (04_autogluon.py, 05_ag_ensemble_selection.py)
+### AutoGluon 상세 (04_autogluon.py, 05_ag_ensemble_selection.py)
 
 `best_quality` 900초, `num_bag_folds=5`, `num_stack_levels=1`, `dynamic_stacking=False`.
 리더보드 48개 = L1 8 + L2 39(일반 38 + `WeightedEnsemble_L2`) + L3 1(`WeightedEnsemble_L3`).
@@ -349,64 +353,7 @@ OOF에서만 좋은 선택이 끼고, 그게 CV 0.5919 → Private 0.5406의 정
 
 Otto(61,878행)에서는 같은 방법이 통했다. **15배 작은 데이터에서는 자산이 함정이 된다.**
 
-## 노트북
-
-| | 파일 | 내용 |
-|---|---|---|
-| 01 | `01_make_parquet.py` | CSV→parquet. Enum 레벨을 **train∪test**로 |
-| 02 | `02_eda.py` | y 분포·R² 기준점·천장 추정·X0 eta²·중복열·drift |
-| 03 | `03_baseline.py` | 모델 5개 동일 CV 비교. **OOF 저장 시작** |
-| 04 | `04_autogluon.py` | AutoGluon 900초 (별도 venv) |
-| 05 | `05_ag_ensemble_selection.py` | L3 가중치 선택 과정 **바퀴별 재현** |
-| 06 | `06_encoding.py` | 실험 ① |
-| 07 | `07_outlier.py` | 실험 ② |
-| 08 | `08_feature_reduction.py` | 실험 ③ |
-| 09 | `09_blend.py` | 실험 ④ |
-| 10 | `10_cv_scheme.py` | 실험 A |
-| 11 | `11_seed_curve.py` | 실험 B |
-| 12 | `12_xgb_depth.py` | **실험 ⑤** — ①의 결론을 뒤집은 후속 실험 |
-| 13 | `13_eda_pandas.py` | pandas 계열 EDA (01·02와 별개 흐름) |
-| 14 | `14_baseline_holdout.py` | holdout 80/20 베이스라인 — xgb 0.44617 / lgbm 0.47231 |
-| 15 | `15_xgb_tuning_holdout.py` | xgb 단계별 튜닝 — 0.44617 → 0.49468 (holdout) |
-
-> **13~15는 holdout 80/20 계열**이라 01~12(OOF × 시드)와 **검증 체계가 다르다.**
-> 점수를 같은 표에서 비교하면 안 된다 — 같은 모델이 holdout 0.49468, OOF 0.5676으로
-> **0.073 차이**가 난다. 기록은 `eval/holdout_scores.csv`로 분리했다.
-> 이 계열의 `max_depth=3` 발견이 **실험 ⑤의 출발점**이었다.
-
-실행: `OMP_NUM_THREADS=1 MPLBACKEND=Agg ../.venv/bin/marimo export html <nb>.py -o out/<nb>.html`
-
-> marimo는 **셀이 실패해도 exit 0**이다. HTML 안에 `marimo-error`·`Traceback`이
-> 있는지 매번 확인했다. 04는 `.venv-ag`로 실행한다.
-
-## 환경
-
-```bash
-~/.local/bin/uv venv --python 3.11 .venv
-~/.local/bin/uv pip install --python .venv/bin/python --no-cache-dir \
-  marimo polars pyarrow numpy scipy pandas matplotlib plotly seaborn \
-  scikit-learn lightgbm xgboost catboost
-
-# AutoGluon은 별도 venv (libomp 충돌 / pandas 호환)
-~/.local/bin/uv venv --python 3.11 .venv-ag
-~/.local/bin/uv pip install --python .venv-ag/bin/python --no-cache-dir \
-  "autogluon.tabular[all]" "pandas<3" polars pyarrow marimo
-```
-
-> **`--no-cache-dir`가 핵심이다.** uv 캐시(`~/.cache/uv`)에서 `.txt` 메타데이터가
-> Fasoo DRM에 암호화되고, 설치할 때마다 venv로 복제된다. [ISSUE #1](./ISSUE.md)
-
-### 걸렸던 것
-
-- **import 테스트는 통과하는데 `fit()`에서 터졌다** — numpy·fonttools의 `entry_points.txt`가
-  DRM 암호화. `import numpy`는 그 파일을 안 읽고, LightGBM이 narwhals 경유로
-  `importlib.metadata.entry_points()`를 호출할 때 읽는다. **Otto 교훈 3(import 테스트)을
-  통과해버리는 새 유형** → 앞으로 venv 검증은 더미 데이터 `fit()`까지
-- 캐글 zip 이중 압축 → `new_competition.sh`가 sample submission을 못 찾음
-- 모노레포(`~/orca`)의 `requirements.txt`가 DRM 암호화된 채 커밋됨 — 경로·확장자 실험 결과는
-  [ISSUE #2](./ISSUE.md)
-
-## 회고
+## 6. 한계와 다음
 
 > **후기 (실험 ⑤ 이후).** 위 "①~④·A·B 전부 기각, 베이스라인이 답"이라는 결론은
 > **절반만 맞았다.** 외부 노트북의 xgb 설정을 우리 체계로 재측정한 것이 계기가 되어
@@ -441,3 +388,62 @@ Otto(61,878행)에서는 같은 방법이 통했다. **15배 작은 데이터에
   - **"전부 기각"이 나오면 탐색 범위를 먼저 의심한다.** 기준을 낮추는 게 아니라 축을 넓힌다
   - **다른 사람의 접근을 같은 잣대로 재본다.** 외부 설정을 내 CV 체계에 넣는 것만으로
     내 탐색의 빈 구멍이 드러났다
+
+## 7. 재현
+
+### 노트북
+
+| | 파일 | 내용 |
+|---|---|---|
+| 01 | `01_make_parquet.py` | CSV→parquet. Enum 레벨을 **train∪test**로 |
+| 02 | `02_eda.py` | y 분포·R² 기준점·천장 추정·X0 eta²·중복열·drift |
+| 03 | `03_baseline.py` | 모델 5개 동일 CV 비교. **OOF 저장 시작** |
+| 04 | `04_autogluon.py` | AutoGluon 900초 (별도 venv) |
+| 05 | `05_ag_ensemble_selection.py` | L3 가중치 선택 과정 **바퀴별 재현** |
+| 06 | `06_encoding.py` | 실험 ① |
+| 07 | `07_outlier.py` | 실험 ② |
+| 08 | `08_feature_reduction.py` | 실험 ③ |
+| 09 | `09_blend.py` | 실험 ④ |
+| 10 | `10_cv_scheme.py` | 실험 A |
+| 11 | `11_seed_curve.py` | 실험 B |
+| 12 | `12_xgb_depth.py` | **실험 ⑤** — ①의 결론을 뒤집은 후속 실험 |
+| 13 | `13_eda_pandas.py` | pandas 계열 EDA (01·02와 별개 흐름) |
+| 14 | `14_baseline_holdout.py` | holdout 80/20 베이스라인 — xgb 0.44617 / lgbm 0.47231 |
+| 15 | `15_xgb_tuning_holdout.py` | xgb 단계별 튜닝 — 0.44617 → 0.49468 (holdout) |
+
+> **13~15는 holdout 80/20 계열**이라 01~12(OOF × 시드)와 **검증 체계가 다르다.**
+> 점수를 같은 표에서 비교하면 안 된다 — 같은 모델이 holdout 0.49468, OOF 0.5676으로
+> **0.073 차이**가 난다. 기록은 `eval/holdout_scores.csv`로 분리했다.
+> 이 계열의 `max_depth=3` 발견이 **실험 ⑤의 출발점**이었다.
+
+실행: `OMP_NUM_THREADS=1 MPLBACKEND=Agg ../.venv/bin/marimo export html <nb>.py -o out/<nb>.html`
+
+> marimo는 **셀이 실패해도 exit 0**이다. HTML 안에 `marimo-error`·`Traceback`이
+> 있는지 매번 확인했다. 04는 `.venv-ag`로 실행한다.
+
+### 환경
+
+```bash
+~/.local/bin/uv venv --python 3.11 .venv
+~/.local/bin/uv pip install --python .venv/bin/python --no-cache-dir \
+  marimo polars pyarrow numpy scipy pandas matplotlib plotly seaborn \
+  scikit-learn lightgbm xgboost catboost
+
+# AutoGluon은 별도 venv (libomp 충돌 / pandas 호환)
+~/.local/bin/uv venv --python 3.11 .venv-ag
+~/.local/bin/uv pip install --python .venv-ag/bin/python --no-cache-dir \
+  "autogluon.tabular[all]" "pandas<3" polars pyarrow marimo
+```
+
+> **`--no-cache-dir`가 핵심이다.** uv 캐시(`~/.cache/uv`)에서 `.txt` 메타데이터가
+> Fasoo DRM에 암호화되고, 설치할 때마다 venv로 복제된다. [ISSUE #1](./ISSUE.md)
+
+### 걸렸던 것
+
+- **import 테스트는 통과하는데 `fit()`에서 터졌다** — numpy·fonttools의 `entry_points.txt`가
+  DRM 암호화. `import numpy`는 그 파일을 안 읽고, LightGBM이 narwhals 경유로
+  `importlib.metadata.entry_points()`를 호출할 때 읽는다. **Otto 교훈 3(import 테스트)을
+  통과해버리는 새 유형** → 앞으로 venv 검증은 더미 데이터 `fit()`까지
+- 캐글 zip 이중 압축 → `new_competition.sh`가 sample submission을 못 찾음
+- 모노레포(`~/orca`)의 `requirements.txt`가 DRM 암호화된 채 커밋됨 — 경로·확장자 실험 결과는
+  [ISSUE #2](./ISSUE.md)
