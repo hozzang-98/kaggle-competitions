@@ -57,5 +57,8 @@ competitions/*/notebooks/out/*.log
 .playwright-mcp/
 *.png
 
+# README 에 박는 차트는 예외 (전면 *.png 차단의 예외)
+!competitions/*/assets/*.png
+
 # 받은 노트북 세트 (남이 쓴 코드 — 공개 레포에 올리지 않는다)
 competitions/*/received/
