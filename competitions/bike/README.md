@@ -10,6 +10,13 @@
 > **이 대회는 Public = Private 이다.** test 를 쪼개지 않는다.
 > LB 과적합 위험이 없고, 제출 한 번이 곧 최종 판정이다.
 
+![train/test split](assets/split.png)
+
+**이 대회의 출발점.** train 은 매월 1~19일, test 는 20~말일이고 **24개월 내내 번갈아** 나온다.
+"과거로 미래를 맞히기"가 아니라 **"같은 달의 뒷부분을 맞히기"** 이고,
+train 에 20일 이후가 한 줄도 없어서 **어떤 CV 분할로도 그 거리를 만들 수 없다.**
+아래 두 그림이 그 결과다.
+
 ![submission trajectory](assets/submissions.png)
 
 **제출 궤적.** 점수를 실제로 움직인 것은 둘뿐이다 — **모델 교체(RF → CatBoost, −0.028)** 와

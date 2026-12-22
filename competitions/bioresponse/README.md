@@ -12,6 +12,14 @@
 - **File competition** — CSV 제출. 2026년 현재도 **Late Submission 가능** (확인됨)
 - 종료 대회라 제출 즉시 **Public / Private 점수가 둘 다** 보인다
 
+![CV vs LB crossing](assets/cv_vs_lb.png)
+
+**이 대회에서 본 것.** CV 1위(RandomForest)가 LB 꼴찌였고, CV 꼴찌(XGBoost)가 LB 1위였다.
+갭이 RF 는 −0.0024, XGB 는 **−0.0567 로 24배 다르다.**
+처음에 RF 한 점만 보고 "갭이 작으니 CV 를 믿어도 된다"고 판단했는데 틀렸다.
+→ **갭은 대회의 속성이 아니라 모델마다 다르다.**
+(제출본은 5-fold 모델의 평균인데 CV 는 fold별 단일 모델의 OOF 다 — **CV 가 측정한 적 없는 앙상블**을 낸 것)
+
 ## 데이터
 
 | 파일 | 크기 | 내용 |
