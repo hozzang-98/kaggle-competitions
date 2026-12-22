@@ -8,6 +8,7 @@
 | 2 | [marimo 는 셀 간 최상위 변수명 중복을 거부한다](#2-marimo-는-셀-간-최상위-변수명-중복을-거부한다) | 셀 로컬 변수에 `_` 접두사 |
 | 3 | [marimo export 가 셀 4개 실패하고도 성공으로 끝났다](#3-marimo-export-가-셀-4개-실패하고도-성공으로-끝났다) | `marimo-error` grep 을 매번 |
 | 4 | [차트 라벨의 한글이 두부로 깨진다](#4-차트-라벨의-한글이-두부로-깨진다) | 라벨만 영문 |
+| 5 | [AutoGluon 1.6 에서 `groups` 가 생성자 인자로 옮겨갔다](#5-autogluon-16-에서-groups-가-생성자-인자로-옮겨갔다) | `TabularPredictor(groups=...)` |
 
 > **먼저 의심할 것: exit code 0 이어도 실패일 수 있다.** (Mercedes ISSUE 와 같다)
 
@@ -135,3 +136,34 @@ matplotlib 기본 폰트에 한글 글리프가 없다. 폰트를 깔 수도 있
 _ax.bar(..., label="train (day 1-19)")   # 라벨은 영문
 mo.md("train 은 매월 1~19일이다")          # 설명은 한글
 ```
+
+
+---
+
+# 5. AutoGluon 1.6 에서 `groups` 가 생성자 인자로 옮겨갔다
+
+우리 `group_day` 와 **같은 5겹 분할을 AG 에 강제**해야 숫자를 직접 비교할 수 있다.
+예전 문서대로 `fit()` 에 넘겼더니:
+
+```
+ValueError: Unknown `.fit` keyword argument specified: 'groups'
+Valid kwargs: ['adapt_num_bag_folds_to_n_classes', 'ag_args', ... 'validation_structure', 'verbosity']
+```
+
+`fit()` 이 아니라 **`TabularPredictor()` 생성자**로 옮겨갔다.
+
+```python
+TabularPredictor(label="y", ..., groups="fold_id").fit(train, presets="best_quality")
+```
+
+- 폴드 수는 `groups` 의 **고유값 개수**로 정해진다. `day`(1~19)를 그대로 넘기면 **19겹**이 된다.
+  우리 `GroupKFold(5)` 와 맞추려면 `fold_id = min((day-1)//4, 4)` 로 5개 값을 미리 만들어 넘긴다
+- `groups` 열은 피처에서 **제외**된다
+- 1.6 에는 `validation_structure={"group_on": ...}` 도 생겼는데, 이쪽은
+  **"Referenced columns remain features"** 라 분할 키가 피처로 남는다. `day` 를 피처로 넣는 건
+  이 대회에서 함정이므로(README 참고) `groups` 를 써야 한다. 둘은 **상호 배타**다
+
+> 교훈: AutoML 에 **우리 검증 분할을 강제할 수 있는지**를 먼저 확인한다.
+> 그래야 AG 점수와 우리 점수를 같은 표에 놓을 수 있다.
+> 이번에 1층 0.31012 vs 0.31017 로 **동률**임이 드러난 것이 가장 중요한 비교였는데,
+> 분할이 달랐으면 이 비교 자체가 불가능했다.

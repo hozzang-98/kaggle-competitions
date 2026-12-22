@@ -86,3 +86,52 @@ time,notebook,model,validation,rmsle
 2026-12-22 10:05:13,06_gbdt.py,cat_d6,group_day,0.31085
 2026-12-22 10:05:13,06_gbdt.py,cat_d8,group_day,0.31398
 2026-12-22 10:05:13,06_gbdt.py,cat_d10,group_day,0.32066
+2026-12-22 10:19:43,08_feature_eng.py,cat_d5_기준,group_day,0.31017
+2026-12-22 10:19:43,08_feature_eng.py,cat_d5_① ,group_day,0.30894
+2026-12-22 10:19:43,08_feature_eng.py,cat_d5_② ,group_day,0.30419
+2026-12-22 10:19:43,08_feature_eng.py,cat_d5_③ ,group_day,0.30941
+2026-12-22 10:19:43,08_feature_eng.py,cat_d5_④ ,group_day,0.31108
+2026-12-22 10:19:43,08_feature_eng.py,cat_d5_⑤ ,group_day,0.31026
+2026-12-22 10:19:43,08_feature_eng.py,cat_d5_⑥ ,group_day,0.30295
+2026-12-22 10:19:43,08_feature_eng.py,cat_d5_기준,day_split,0.31079
+2026-12-22 10:19:43,08_feature_eng.py,cat_d5_① ,day_split,0.31265
+2026-12-22 10:19:43,08_feature_eng.py,cat_d5_② ,day_split,0.30704
+2026-12-22 10:19:43,08_feature_eng.py,cat_d5_③ ,day_split,0.30995
+2026-12-22 10:19:43,08_feature_eng.py,cat_d5_④ ,day_split,0.31386
+2026-12-22 10:19:43,08_feature_eng.py,cat_d5_⑤ ,day_split,0.31045
+2026-12-22 10:19:43,08_feature_eng.py,cat_d5_⑥ ,day_split,0.3
+2026-12-22 10:21:34,09_split_targets.py,cat_d5_split_A,group_day,0.31017
+2026-12-22 10:21:34,09_split_targets.py,cat_d5_split_A,day_split,0.31079
+2026-12-22 10:21:34,09_split_targets.py,cat_d5_split_B,group_day,0.30905
+2026-12-22 10:21:34,09_split_targets.py,cat_d5_split_B,day_split,0.31252
+2026-12-22 10:21:34,09_split_targets.py,cat_d5_split_C,group_day,0.4717
+2026-12-22 10:21:34,09_split_targets.py,cat_d5_split_C,day_split,0.46623
+2026-12-22 10:21:34,09_split_targets.py,cat_d5_split_D,group_day,0.30847
+2026-12-22 10:21:34,09_split_targets.py,cat_d5_split_D,day_split,0.31064
+2026-12-22 10:29:09,10_hyperparams.py,cat_기본 (depth5),group_day,0.31017
+2026-12-22 10:29:09,10_hyperparams.py,cat_lr 0.05 × 2000,group_day,0.31366
+2026-12-22 10:29:09,10_hyperparams.py,cat_lr 0.03 × 3000,group_day,0.31294
+2026-12-22 10:29:09,10_hyperparams.py,cat_lr 0.1 × 2000,group_day,0.32071
+2026-12-22 10:29:09,10_hyperparams.py,cat_l2 1,group_day,0.30919
+2026-12-22 10:29:09,10_hyperparams.py,cat_l2 10,group_day,0.30994
+2026-12-22 10:29:09,10_hyperparams.py,cat_subsample 0.8,group_day,0.30971
+2026-12-22 10:29:09,10_hyperparams.py,cat_rsm 0.8 (열 샘플링),group_day,0.31014
+2026-12-22 10:29:09,10_hyperparams.py,cat_lr 0.03 × 3000 + rsm 0.8,group_day,0.31269
+2026-12-22 10:29:09,10_hyperparams.py,lgbm_기본,group_day,0.31626
+2026-12-22 10:29:09,10_hyperparams.py,lgbm_lr 0.05 × 500,group_day,0.31657
+2026-12-22 10:29:09,10_hyperparams.py,lgbm_lr 0.03 × 1000,group_day,0.31739
+2026-12-22 10:29:09,10_hyperparams.py,lgbm_leaves 63,group_day,0.31948
+2026-12-22 10:29:09,10_hyperparams.py,lgbm_leaves 127 + lr 0.05 × 500,group_day,0.33135
+2026-12-22 10:29:09,10_hyperparams.py,lgbm_subsample 0.8,group_day,0.31581
+2026-12-22 10:29:09,10_hyperparams.py,lgbm_colsample 0.8,group_day,0.31853
+2026-12-22 10:29:09,10_hyperparams.py,lgbm_lr 0.03 × 1000 + leaves 63 + 샘플링,group_day,0.32299
+2026-12-22 10:33:41,13_cyclic_nomonth.py,cat_d5_cyc_기준 (피처 11),group_day,0.31017
+2026-12-22 10:33:41,13_cyclic_nomonth.py,cat_d5_cyc_+ hour sin/cos 만,group_day,0.30706
+2026-12-22 10:33:41,13_cyclic_nomonth.py,cat_d5_cyc_+ hour · weekday sin/cos,group_day,0.30637
+2026-12-22 10:33:41,13_cyclic_nomonth.py,cat_d5_cyc_+ month sin/cos 만 (함정),group_day,0.3049
+2026-12-22 10:33:41,13_cyclic_nomonth.py,cat_d5_cyc_+ 전부 6개 (= exp07),group_day,0.30419
+2026-12-22 10:33:41,13_cyclic_nomonth.py,cat_d5_cyc_기준 (피처 11),day_split,0.31079
+2026-12-22 10:33:41,13_cyclic_nomonth.py,cat_d5_cyc_+ hour sin/cos 만,day_split,0.31211
+2026-12-22 10:33:41,13_cyclic_nomonth.py,cat_d5_cyc_+ hour · weekday sin/cos,day_split,0.31285
+2026-12-22 10:33:41,13_cyclic_nomonth.py,cat_d5_cyc_+ month sin/cos 만 (함정),day_split,0.30488
+2026-12-22 10:33:41,13_cyclic_nomonth.py,cat_d5_cyc_+ 전부 6개 (= exp07),day_split,0.30704
